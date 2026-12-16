@@ -1,10 +1,15 @@
 package dev.gregwhatley.strikedistance.ui.temperature
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlertDialog
+import android.content.Context
 import android.location.Location
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.ManagedActivityResultLauncher
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -52,6 +57,66 @@ import kotlinx.coroutines.launch
 private suspend fun getWeather(location: Location): WeatherFetcher.WeatherData =
     WeatherFetcher().fetchWeather(location.latitude, location.longitude)
 
+private suspend fun handleLocationClick(viewModel: LocationViewModel, ctx: Context, tempUnit: TempUnit, isRetry: Boolean = false, requestPermission: () -> Unit, setLoading: (Boolean) -> Unit) {
+    setLoading(true)
+    val location: Location
+    try {
+        location = getLocation(viewModel)
+    } catch (_: RuntimeException) {
+        if (isRetry) {
+            setLoading(false)
+            AlertDialog.Builder(ctx)
+                .setTitle("Error")
+                .setMessage("Location permissions denied. You may need to manually grant permission to StrikeDistance through your device's settings.")
+                .setPositiveButton("OK") { _, _ -> requestPermission() }
+                .show()
+        } else {
+            requestPermission()
+        }
+        return
+    } catch (e: Exception) {
+        setLoading(false)
+        Log.e("Location", "Failed to get location", e)
+        AlertDialog.Builder(ctx)
+            .setTitle("Error")
+            .setMessage("Failed to retrieve your current location. Please enter the outdoor ambient temperature manually.")
+            .setPositiveButton("OK", null)
+            .show()
+        return
+    }
+
+    val weather: WeatherFetcher.WeatherData
+    try {
+        weather = getWeather(location)
+    } catch (e: Exception) {
+        Log.e("Weather", "Failed to get weather", e)
+        setLoading(false)
+        AlertDialog.Builder(ctx)
+            .setTitle("Error")
+            .setMessage("Failed to retrieve current weather conditions. Please enter the outdoor ambient temperature manually.")
+            .setPositiveButton("OK", null)
+            .show()
+        return
+    }
+
+    val temp = weather.temperature.convert(tempUnit)
+    viewModel.setTempValue("%.2f".format(temp.value))
+    setLoading(false)
+    Toast.makeText(ctx, "Weather retrieved for ${weather.location}, ${weather.country}", Toast.LENGTH_SHORT).show()
+}
+
+@Composable
+private fun rememberLocationPermission(onResult: (launch: () -> Unit) -> Unit): () -> Unit {
+    lateinit var launcher: ManagedActivityResultLauncher<String, Boolean>
+    val callback: () -> Unit = {
+        launcher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+    }
+    launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        onResult(callback)
+    }
+    return callback
+}
+
 @Composable
 fun TemperatureField(viewModel: LocationViewModel) {
     val ctx = LocalContext.current
@@ -60,6 +125,20 @@ fun TemperatureField(viewModel: LocationViewModel) {
     var tempUnitMenuExpanded by rememberSaveable { mutableStateOf(false) }
     var loading by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val requestLocationPermission = rememberLocationPermission { launch ->
+        if (loading) {
+            scope.launch {
+                handleLocationClick(
+                    viewModel,
+                    ctx,
+                    tempUnit,
+                    isRetry = true,
+                    requestPermission = { launch() },
+                    setLoading = { loading = it }
+                )
+            }
+        }
+    }
     TextField(
         modifier = Modifier
             .fillMaxWidth()
@@ -94,7 +173,7 @@ fun TemperatureField(viewModel: LocationViewModel) {
                 DropdownMenu(
                     expanded = tempUnitMenuExpanded,
                     onDismissRequest = { tempUnitMenuExpanded = false }) {
-                    TempUnit.allCases.map { unit ->
+                    TempUnit.allCases.forEach { unit ->
                         DropdownMenuItem(
                             text = { Text("${unit.name} (${unit.symbol})") },
                             onClick = {
@@ -113,40 +192,13 @@ fun TemperatureField(viewModel: LocationViewModel) {
                         scope.launch {
                             if (loading)
                                 return@launch
-                            loading = true
-
-                            val location: Location
-                            try {
-                                location = getLocation(viewModel)
-                            } catch (e: Exception) {
-                                loading = false
-                                Log.e("Location", "Failed to get location", e)
-                                AlertDialog.Builder(ctx)
-                                    .setTitle("Error")
-                                    .setMessage("Failed to retrieve your current location. Please enter the outdoor ambient temperature manually.")
-                                    .setPositiveButton("OK", null)
-                                    .show()
-                                return@launch
-                            }
-
-                            val weather: WeatherFetcher.WeatherData
-                            try {
-                                weather = getWeather(location)
-                            } catch (e: Exception) {
-                                Log.e("Weather", "Failed to get weather", e)
-                                loading = false
-                                AlertDialog.Builder(ctx)
-                                    .setTitle("Error")
-                                    .setMessage("Failed to retrieve current weather conditions. Please enter the outdoor ambient temperature manually.")
-                                    .setPositiveButton("OK", null)
-                                    .show()
-                                return@launch
-                            }
-
-                            val temp = weather.temperature.convert(tempUnit)
-                            viewModel.setTempValue("%.2f".format(temp.value))
-                            loading = false
-                            Toast.makeText(ctx, "Weather retrieved for ${weather.location}, ${weather.country}", Toast.LENGTH_SHORT).show()
+                            handleLocationClick(
+                                viewModel,
+                                ctx,
+                                tempUnit,
+                                requestPermission = { requestLocationPermission() },
+                                setLoading = { loading = it }
+                            )
                         }
                     },
                     modifier = Modifier
