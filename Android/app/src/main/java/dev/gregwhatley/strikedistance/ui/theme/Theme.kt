@@ -54,7 +54,6 @@ fun StrikeDistanceScaffold(
                         title = { Text("StrikeDistance", fontWeight = FontWeight.Medium) },
                         actions = {
                             IconButton(onClick = {
-                                @Suppress("AssignedValueIsNeverRead")
                                 showInfoSheet = true
                             }) {
                                 Icon(Icons.Outlined.Info, contentDescription = "About")

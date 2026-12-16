@@ -7,6 +7,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 class StopwatchViewModel : ViewModel() {
     private val _stopwatch = MutableStateFlow("0")
@@ -22,7 +23,7 @@ class StopwatchViewModel : ViewModel() {
         _active.value = true
         stopwatchJob = viewModelScope.launch {
             while (true) {
-                delay(10)
+                delay(10.milliseconds)
                 _stopwatch.value = "%.2f".format((_stopwatch.value.toDouble() + 0.01))
             }
         }
@@ -34,7 +35,6 @@ class StopwatchViewModel : ViewModel() {
     }
 
     override fun onCleared() {
-        super.onCleared()
         stopwatchJob?.cancel()
     }
 

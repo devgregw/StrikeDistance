@@ -1,11 +1,8 @@
 package dev.gregwhatley.strikedistance.ui.temperature
 
 import android.Manifest
-import android.content.pm.PackageManager
 import android.location.Location
-import android.util.Log
 import androidx.activity.ComponentActivity
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresPermission
 import androidx.lifecycle.ViewModel
 import com.google.android.gms.location.CurrentLocationRequest

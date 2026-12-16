@@ -13,8 +13,9 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -53,7 +54,7 @@ fun CalculationResult(stopwatchViewModel: StopwatchViewModel, locationViewModel:
         result?.let {
             ModalBottomSheet(
                 onDismissRequest = { result = null },
-                sheetState = rememberModalBottomSheetState(),
+                sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
                 contentWindowInsets = { WindowInsets(32.dp, 48.dp, 32.dp, 48.dp) }
             ) {
                 Column(
