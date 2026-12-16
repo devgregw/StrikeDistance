@@ -1,16 +1,16 @@
 [versions]
-agp = "9.1.0"
-kotlin = "2.3.20"
-coreKtx = "1.18.0"
+agp = "9.5.3"
+kotlin = "2.5.0"
+coreKtx = "1.19.1"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
-lifecycleRuntimeKtx = "2.10.0"
+lifecycleRuntimeKtx = "2.11.1"
 activityCompose = "1.13.0"
-fragmentKtx = "1.8.9"
-composeBom = "2026.03.00"
-playServicesLocation = "21.3.0"
-runtimeSaveable = "1.10.5"
+fragmentKtx = "1.9.1"
+composeBom = "2026.12.00"
+playServicesLocation = "21.4.0"
+runtimeSaveable = "1.13.1"
 coreSplashscreen = "1.2.0"
 
 [libraries]
@@ -37,6 +37,5 @@ androidx-core-core-splashscreen = { group = "androidx.core", name = "core-splash
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 
