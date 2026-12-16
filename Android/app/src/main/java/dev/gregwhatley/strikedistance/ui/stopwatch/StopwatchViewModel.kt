@@ -1,5 +1,6 @@
 package dev.gregwhatley.strikedistance.ui.stopwatch
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
@@ -15,16 +16,21 @@ class StopwatchViewModel : ViewModel() {
     private val _active = MutableStateFlow(false)
     val active = _active.asStateFlow()
 
+    private val _baseMs = MutableStateFlow(0L)
+
     private var stopwatchJob: Job? = null
 
     fun start() {
         stopwatchJob?.cancel()
         _stopwatch.value = "0"
         _active.value = true
+        _baseMs.value = SystemClock.elapsedRealtime()
         stopwatchJob = viewModelScope.launch {
             while (true) {
                 delay(10.milliseconds)
-                _stopwatch.value = "%.2f".format((_stopwatch.value.toDouble() + 0.01))
+                val now = SystemClock.elapsedRealtime()
+                val elapsed = (now - _baseMs.value).toDouble() / 1000f
+                _stopwatch.value = "%.2f".format(elapsed)
             }
         }
     }
