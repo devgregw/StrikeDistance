@@ -38,7 +38,7 @@ data class Temperature(val value: Double, val unit: TempUnit) {
 
     override fun equals(other: Any?): Boolean = other is Temperature && (other.unit == unit && other.value.equalsConsideringPrecision(value))
 
-    override fun hashCode(): Int = intArrayOf(value.hashCode(), unit.hashCode()).hashCode()
+    override fun hashCode(): Int = intArrayOf(value.hashCode(), unit.hashCode()).contentHashCode()
 }
 
 enum class DistanceUnit {
@@ -75,7 +75,7 @@ data class Distance(val value: Double, val unit: DistanceUnit) {
 
     override fun equals(other: Any?): Boolean = other is Distance && (other.unit == unit && other.value.equalsConsideringPrecision(value))
 
-    override fun hashCode(): Int = intArrayOf(value.hashCode(), unit.hashCode()).hashCode()
+    override fun hashCode(): Int = intArrayOf(value.hashCode(), unit.hashCode()).contentHashCode()
 }
 
 class Calculator {
